@@ -176,7 +176,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         password,
       });
       
-      if (error) throw error;
+      if (error) {
+        // Log for debugging: Supabase returns "Email not confirmed" when email_confirmed_at is null
+        if (error.message?.includes("Email not confirmed") || error.message?.includes("email_not_confirmed")) {
+          console.log("[Login] Email not confirmed — user must click the confirmation link. email_confirmed_at is not set in auth yet.");
+        }
+        throw error;
+      }
+      // Confirm DB state after successful login (email_confirmed === 1 in Supabase auth.users)
+      if (data?.user) {
+        console.log("[Login] Success — user id:", data.user.id, "email_confirmed_at:", data.user.email_confirmed_at ?? "null");
+      }
       return data;
     } catch (error: any) {
       console.error("Login error:", error);
@@ -186,6 +196,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const register = async (name: string, email: string, password: string) => {
     try {
+      // Redirect after email confirmation must point to our callback so we can verifyOtp / set session
+      const redirectTo = `${typeof window !== "undefined" ? window.location.origin : ""}/auth/callback`;
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -193,10 +205,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           data: {
             full_name: name,
           },
+          emailRedirectTo: redirectTo,
         },
       });
       
       if (error) throw error;
+      if (data?.user && !data.user.email_confirmed_at) {
+        console.log("[Register] User created; email_confirmed_at is null until user clicks confirmation link. Redirect URL:", redirectTo);
+      }
       return data;
     } catch (error: any) {
       console.error("Registration error:", error);

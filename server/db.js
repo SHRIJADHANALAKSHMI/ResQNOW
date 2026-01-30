@@ -11,7 +11,7 @@ export async function getPool() {
     port: Number.isNaN(port) ? 4000 : port,
     user: process.env.DB_USER || "root",
     password: process.env.DB_PASSWORD || "",
-    database: process.env.DB_NAME || "resqnow",
+    database: process.env.DB_NAME || "test",
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
@@ -56,4 +56,20 @@ CREATE TABLE IF NOT EXISTS technicians (
 export async function ensureTechniciansTable() {
   const p = await getPool();
   await p.execute(TECHNICIANS_TABLE_SQL);
+}
+
+const USERS_TABLE_SQL = `
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) UNIQUE NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  email_confirmed BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+)
+`.trim();
+
+export async function ensureUsersTable() {
+  const p = await getPool();
+  await p.execute(USERS_TABLE_SQL);
 }

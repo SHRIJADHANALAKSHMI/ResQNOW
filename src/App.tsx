@@ -13,6 +13,7 @@ import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import AuthCallback from "./pages/AuthCallback";
 import ServiceRequest from "./components/ServiceRequest";
 import RequestTracking from "./components/RequestTracking";
 import NotFound from "./pages/NotFound";
@@ -90,6 +91,7 @@ const App = () => (
                 {/* Auth routes - separate from app layout */}
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
+                <Route path="/auth/callback" element={<AuthCallback />} />
                 
                 {/* Main app routes with AppLayout */}
                 <Route path="/" element={<AppLayout />}>
